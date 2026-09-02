@@ -4,9 +4,11 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "observability": { "enabled": true },
+  "routes": [{ "pattern": "api.kanban.minii.dev", "custom_domain": true }],
+  "workers_dev": true,
   "vars": {
     "DATABASE_NAME": "kanban",
-    "CLERK_AUTHORIZED_PARTIES": "http://localhost:3000,https://kanban-frontend-five-omega.vercel.app",
+    "CLERK_AUTHORIZED_PARTIES": "http://localhost:3000,https://kanban-frontend-five-omega.vercel.app,https://kanban.minii.dev",
     "DEBUG": "false"
   },
   "containers": [
