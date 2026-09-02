@@ -36,11 +36,15 @@ Motor is the async driver for MongoDB. Since Starlette is async and Strawberry r
 
 The schema is denormalized where it makes sense — cards store `board_id` even though they belong to a column, so I can query "all cards for this user across all boards" without joins.
 
-### Supabase JWT for Auth
+### Clerk Session Tokens for Auth
 
-The frontend already uses Supabase for OAuth. Backend just needs to validate the JWT that comes in the Authorization header. I decode it, verify the signature against Supabase's JWT secret, and extract the user ID.
+The frontend uses Clerk for OAuth.
+The backend validates the Clerk session token that comes in the Authorization header with `clerk-backend-api`, checking the signature against Clerk's JWKS and the `azp` claim against `CLERK_AUTHORIZED_PARTIES`, then reads the user id from the `sub` claim.
 
-No session management, no token refresh logic on the backend. Supabase handles all of that. The backend is stateless — just validates tokens and checks ownership.
+Every request to `/graphql/` needs a valid token; without one the backend returns 401.
+Resolvers read the user id from the GraphQL context instead of trusting the `userId` argument.
+
+No session management, no token refresh logic on the backend. Clerk handles all of that. The backend is stateless — just validates tokens and checks ownership.
 
 ## The Drag-and-Drop Problem
 
@@ -78,7 +82,7 @@ Same pattern for columns — delete the column's cards first, then the column. W
 | Starlette | Minimal ASGI framework, just enough |
 | Strawberry | Type-hint-based GraphQL, clean DX |
 | MongoDB (Atlas) + PyMongo | Document store, sync driver |
-| Supabase JWT | Auth without managing sessions |
+| Clerk session tokens | Auth without managing sessions |
 | Uvicorn | Fast ASGI server |
 | Cloudflare Containers | Runs the Docker image behind a Worker |
 

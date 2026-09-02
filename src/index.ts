@@ -4,10 +4,8 @@ interface Env {
   BACKEND: DurableObjectNamespace<KanbanBackend>;
   MONGO_URI: string;
   DATABASE_NAME: string;
-  SUPABASE_URL: string;
-  SUPABASE_ANON_KEY: string;
-  SUPABASE_JWT_SECRET: string;
-  VERIFY_JWT_SIGNATURE: string;
+  CLERK_SECRET_KEY: string;
+  CLERK_AUTHORIZED_PARTIES: string;
   DEBUG: string;
 }
 
@@ -17,10 +15,8 @@ export class KanbanBackend extends Container<Env> {
   envVars = {
     MONGO_URI: this.env.MONGO_URI,
     DATABASE_NAME: this.env.DATABASE_NAME,
-    SUPABASE_URL: this.env.SUPABASE_URL,
-    SUPABASE_ANON_KEY: this.env.SUPABASE_ANON_KEY,
-    SUPABASE_JWT_SECRET: this.env.SUPABASE_JWT_SECRET,
-    VERIFY_JWT_SIGNATURE: this.env.VERIFY_JWT_SIGNATURE,
+    CLERK_SECRET_KEY: this.env.CLERK_SECRET_KEY,
+    CLERK_AUTHORIZED_PARTIES: this.env.CLERK_AUTHORIZED_PARTIES,
     DEBUG: this.env.DEBUG,
   };
 }

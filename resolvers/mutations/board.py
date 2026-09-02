@@ -25,7 +25,7 @@ class BoardMutation:
         archived = is_archived if is_archived is not None else False
         b = BoardModel.create(
             title=title,
-            owner_id=owner_id,
+            owner_id=info.context["user_id"],
             description=description,
             color=color,
             is_favorite=favorite,

@@ -11,7 +11,10 @@ from gql.types import Board
 class BoardQuery:
     @strawberry.field
     def boards(self, info: Info, user_id: str) -> List[Board]:
-        docs = BoardModel.list_for_user(user_id)
+        context_user_id = info.context["user_id"]
+        if user_id != context_user_id:
+            raise Exception("Forbidden")
+        docs = BoardModel.list_for_user(context_user_id)
         return [to_board_type(b) for b in docs]
 
     @strawberry.field

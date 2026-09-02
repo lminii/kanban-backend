@@ -6,7 +6,7 @@
   "observability": { "enabled": true },
   "vars": {
     "DATABASE_NAME": "kanban",
-    "VERIFY_JWT_SIGNATURE": "true",
+    "CLERK_AUTHORIZED_PARTIES": "http://localhost:3000,https://kanban-frontend-five-omega.vercel.app",
     "DEBUG": "false"
   },
   "containers": [

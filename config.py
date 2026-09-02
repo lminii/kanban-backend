@@ -4,11 +4,9 @@ import logging
 load_dotenv()
 
 class config:
-  # Supabase Authentication Settings
-  SUPABASE_URL = os.getenv("SUPABASE_URL")
-  SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY") 
-  SUPABASE_JWT_SECRET = os.getenv("SUPABASE_JWT_SECRET")
-  VERIFY_JWT_SIGNATURE = os.getenv("VERIFY_JWT_SIGNATURE", "True").lower() == "true"
+  # Clerk Authentication Settings
+  CLERK_SECRET_KEY = os.getenv("CLERK_SECRET_KEY")
+  CLERK_AUTHORIZED_PARTIES = [p for p in os.getenv("CLERK_AUTHORIZED_PARTIES", "").split(",") if p]
     
  # MongoDB connection
   DATABASE_URL = os.getenv("MONGO_URI") 
