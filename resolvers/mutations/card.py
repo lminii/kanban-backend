@@ -3,6 +3,7 @@ from typing import Optional, List
 from strawberry.types import Info
 from datetime import datetime
 
+from auth import require_board_access
 from models import BoardModel, ColumnModel, CardModel
 from utils.serialize import to_card_type
 from utils.dnd import clamp, remove_gap_in_column, make_space_in_column, reorder_within_column
@@ -27,6 +28,10 @@ class CardMutation:
         col = ColumnModel.by_id(str(column_id))
         if not col:
             raise Exception("Column not found")
+        b = BoardModel.by_id(str(col["board_id"]))
+        if not b:
+            raise Exception("Board not found")
+        require_board_access(info, b)
 
         order = CardModel.count_in_column(col["_id"])
         card = CardModel.create(
@@ -58,6 +63,10 @@ class CardMutation:
         c = CardModel.by_id(str(card_id))
         if not c:
             raise Exception("Card not found")
+        b = BoardModel.by_id(str(c["board_id"]))
+        if not b:
+            raise Exception("Board not found")
+        require_board_access(info, b)
 
         patch = {}
         if title is not None:
@@ -105,6 +114,11 @@ class CardMutation:
         if str(to_col["board_id"]) != str(from_col["board_id"]):
             raise Exception("Cannot move card across boards")
 
+        b = BoardModel.by_id(str(from_col["board_id"]))
+        if not b:
+            raise Exception("Board not found")
+        require_board_access(info, b)
+
         if to_col["_id"] == from_col["_id"]:
             count = CardModel.count_in_column(from_col["_id"])
             new_order = clamp(new_order, 0, max(0, count - 1))
@@ -131,6 +145,10 @@ class CardMutation:
         c = CardModel.by_id(str(card_id))
         if not c:
             return False
+        b = BoardModel.by_id(str(c["board_id"]))
+        if not b:
+            raise Exception("Board not found")
+        require_board_access(info, b)
         col_oid = c["column_id"]
         old_order = int(c.get("order", 0))
         CardModel.delete(c["_id"])

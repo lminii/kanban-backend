@@ -3,6 +3,7 @@ from typing import Optional
 from datetime import datetime
 from strawberry.types import Info
 
+from auth import require_board_access
 from models import BoardModel, ColumnModel, CardModel
 from utils.serialize import to_column_type
 from utils.dnd import reorder_columns_within_board, clamp
@@ -24,6 +25,7 @@ class ColumnMutation:
         b = BoardModel.by_id(str(board_id))
         if not b:
             raise Exception("Board not found")
+        require_board_access(info, b)
 
         order = BoardModel.column_count(b["_id"])
         col = ColumnModel.create(
@@ -45,6 +47,7 @@ class ColumnMutation:
         b = BoardModel.by_id(str(col["board_id"]))
         if not b:
             raise Exception("Board not found")
+        require_board_access(info, b)
 
         board_oid = b["_id"]
         count = BoardModel.column_count(board_oid)
@@ -72,6 +75,10 @@ class ColumnMutation:
         col = ColumnModel.by_id(str(column_id))
         if not col:
             raise Exception("Column not found")
+        b = BoardModel.by_id(str(col["board_id"]))
+        if not b:
+            raise Exception("Board not found")
+        require_board_access(info, b)
 
         patch = {}
         if title is not None:
@@ -99,6 +106,10 @@ class ColumnMutation:
         col = ColumnModel.by_id(str(column_id))
         if not col:
             return False
+        b = BoardModel.by_id(str(col["board_id"]))
+        if not b:
+            raise Exception("Board not found")
+        require_board_access(info, b)
 
         board_oid = col["board_id"]
         removed_order = int(col.get("order", 0))

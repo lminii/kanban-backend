@@ -3,6 +3,7 @@ import strawberry
 from typing import List, Optional
 from strawberry.types import Info
 
+from auth import require_board_access
 from models import BoardModel
 from utils.serialize import to_board_type, to_board_types
 from gql.types import Board  
@@ -22,4 +23,5 @@ class BoardQuery:
         b = BoardModel.by_id(str(board_id))
         if not b:
             return None
+        require_board_access(info, b)
         return to_board_type(b)
