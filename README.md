@@ -28,11 +28,13 @@ FastAPI is great, but it's overkill when your entire API is one GraphQL endpoint
 
 The app has three routes: `/graphql/` for the API, `/` redirects there, and `/health` for container health checks. That's all it needs.
 
-### MongoDB with Motor (Async Driver)
+### MongoDB with PyMongo (Sync Driver)
 
 Chose MongoDB because the data is naturally document-shaped. A board contains columns, columns contain cards — that maps directly to nested documents or referenced collections.
 
-Motor is the async driver for MongoDB. Since Starlette is async and Strawberry resolvers can be async, the whole request path is non-blocking. One slow database query doesn't hold up other requests.
+PyMongo is the synchronous driver for MongoDB.
+The resolvers are plain functions that block while a query runs, so a slow query holds the event loop for that request.
+For a single-user board app that trade is worth the simpler code; an async driver is the fix if the load ever justifies it.
 
 The schema is denormalized where it makes sense — cards store `board_id` even though they belong to a column, so I can query "all cards for this user across all boards" without joins.
 
@@ -68,7 +70,8 @@ Same pattern for columns — delete the column's cards first, then the column. W
 
 ## Stuff I Learned
 
-**Async all the way or not at all** — Mixing sync and async database calls in the same codebase gets messy. Motor is async-only, which forced consistency. Every resolver that touches the database is an async function.
+**Async all the way or not at all** — Mixing sync and async database calls in the same codebase gets messy.
+Picking sync PyMongo everywhere forced that consistency: every resolver that touches the database is an ordinary function, and Strawberry runs them fine under an async ASGI app.
 
 **GraphQL error handling is different** — In REST you return status codes. In GraphQL, you return data with an `errors` array. Strawberry lets you raise exceptions that become GraphQL errors, but you have to think about what the client needs to recover gracefully.
 
