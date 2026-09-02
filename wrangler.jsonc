@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kanban-backend",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "observability": { "enabled": true },
+  "vars": {
+    "DATABASE_NAME": "kanban",
+    "VERIFY_JWT_SIGNATURE": "true",
+    "DEBUG": "false"
+  },
+  "containers": [
+    {
+      "class_name": "KanbanBackend",
+      "image": "./Dockerfile",
+      "max_instances": 1,
+      "instance_type": "lite"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "BACKEND", "class_name": "KanbanBackend" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["KanbanBackend"] }]
+}

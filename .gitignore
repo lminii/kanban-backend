@@ -44,3 +44,7 @@ build/
 *.swn
 *.sublime-project
 *.sublime-workspace
+
+# Cloudflare Workers
+.wrangler/
+.dev.vars

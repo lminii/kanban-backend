@@ -10,3 +10,10 @@ README.md
 .venv/
 node_modules/
 .DS_Store
+src/
+wrangler.jsonc
+.dev.vars
+.wrangler/
+package*.json
+tsconfig.json
+worker-configuration.d.ts
