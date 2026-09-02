@@ -77,6 +77,21 @@ Same pattern for columns — delete the column's cards first, then the column. W
 | Python 3.12 | Latest stable, good async support |
 | Starlette | Minimal ASGI framework, just enough |
 | Strawberry | Type-hint-based GraphQL, clean DX |
-| MongoDB + Motor | Document store with async driver |
+| MongoDB (Atlas) + PyMongo | Document store, sync driver |
 | Supabase JWT | Auth without managing sessions |
 | Uvicorn | Fast ASGI server |
+| Cloudflare Containers | Runs the Docker image behind a Worker |
+
+## Deployment
+
+The API runs on Cloudflare Containers.
+`wrangler.jsonc` points a single `lite` container instance at the `Dockerfile`, and `src/index.ts` is a thin Worker that forwards every request to that instance.
+The container sleeps after 4 hours without traffic and cold-starts in a few seconds on the next request.
+
+```
+npx wrangler deploy
+```
+
+Docker Desktop must be running because wrangler builds the image locally.
+Secrets (`MONGO_URI` and friends) live in Cloudflare and are set with `npx wrangler secret put <NAME>`; non-secret vars are in `wrangler.jsonc`.
+Local development still uses `uvicorn main:app --reload --host 0.0.0.0 --port 8080`, since `wrangler dev` cannot run containers on Windows.
