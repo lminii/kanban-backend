@@ -13,7 +13,7 @@ interface Env {
 
 export class KanbanBackend extends Container<Env> {
   defaultPort = 8080;
-  sleepAfter = "15m";
+  sleepAfter = "4h";
   envVars = {
     MONGO_URI: this.env.MONGO_URI,
     DATABASE_NAME: this.env.DATABASE_NAME,
