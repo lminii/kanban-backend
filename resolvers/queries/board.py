@@ -4,7 +4,7 @@ from typing import List, Optional
 from strawberry.types import Info
 
 from models import BoardModel
-from utils.serialize import to_board_type
+from utils.serialize import to_board_type, to_board_types
 from gql.types import Board  
 
 @strawberry.type
@@ -15,7 +15,7 @@ class BoardQuery:
         if user_id != context_user_id:
             raise Exception("Forbidden")
         docs = BoardModel.list_for_user(context_user_id)
-        return [to_board_type(b) for b in docs]
+        return to_board_types(docs)
 
     @strawberry.field
     def board(self, info: Info, board_id: strawberry.ID) -> Optional[Board]:

@@ -44,6 +44,10 @@ class CardModel:
     @staticmethod
     def list_for_column(col_oid: ObjectId) -> List[Dict[str, Any]]:
         return list(cards_col.find({"column_id": col_oid}).sort("order", 1))
+
+    @staticmethod
+    def list_for_boards(board_oids: List[ObjectId]) -> List[Dict[str, Any]]:
+        return list(cards_col.find({"board_id": {"$in": board_oids}}).sort("order", 1))
     @staticmethod
     def list_for_user(user_id: str, board_id: Optional[str] = None) -> List[Dict[str, Any]]:
         query: Dict[str, Any] = {}

@@ -38,6 +38,10 @@ class ColumnModel:
         return list(columns_col.find({"board_id": board_oid}).sort("order", 1))
 
     @staticmethod
+    def list_for_boards(board_oids: List[ObjectId]) -> List[Dict[str, Any]]:
+        return list(columns_col.find({"board_id": {"$in": board_oids}}).sort("order", 1))
+
+    @staticmethod
     def update_order(col_oid: ObjectId, new_order: int):
         columns_col.update_one({"_id": col_oid}, {"$set": {"order": new_order}})
 

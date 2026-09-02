@@ -1,5 +1,5 @@
 # utils/serialize.py
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from models import ColumnModel, CardModel
 from gql.types import Board, Column, Card  
 from datetime import datetime
@@ -23,10 +23,13 @@ def to_card_type(doc: Dict[str, Any]) -> Card:
         tags=doc.get("tags", []),
     )
 
-def to_column_type(doc: Dict[str, Any], include_cards: bool = True) -> Column:
-    cards: List[Card] = []
-    if include_cards:
-        cards = [to_card_type(c) for c in CardModel.list_for_column(doc["_id"])]
+def to_column_type(
+    doc: Dict[str, Any],
+    include_cards: bool = True,
+    cards: Optional[List[Card]] = None,
+) -> Column:
+    if cards is None:
+        cards = [to_card_type(c) for c in CardModel.list_for_column(doc["_id"])] if include_cards else []
     created_at = doc["created_at"]
     updated_at = doc["updated_at"]
     return Column(
@@ -43,9 +46,21 @@ def to_column_type(doc: Dict[str, Any], include_cards: bool = True) -> Column:
         cards=cards,
     )
 
-def to_board_type(doc: Dict[str, Any]) -> Board:
-    
-    cols = [to_column_type(c, include_cards=True) for c in ColumnModel.list_for_board(doc["_id"])]
+def _columns_by_board(board_oids: List[Any]) -> Dict[Any, List[Column]]:
+    if not board_oids:
+        return {}
+    cards_by_column: Dict[Any, List[Card]] = {}
+    for c in CardModel.list_for_boards(board_oids):
+        cards_by_column.setdefault(c["column_id"], []).append(to_card_type(c))
+    grouped: Dict[Any, List[Column]] = {}
+    for col in ColumnModel.list_for_boards(board_oids):
+        grouped.setdefault(col["board_id"], []).append(
+            to_column_type(col, cards=cards_by_column.get(col["_id"], []))
+        )
+    return grouped
+
+def to_board_type(doc: Dict[str, Any], columns: Optional[List[Column]] = None) -> Board:
+    cols = columns if columns is not None else _columns_by_board([doc["_id"]]).get(doc["_id"], [])
     created_at = doc["created_at"] 
     updated_at = doc["updated_at"] 
     return Board(
@@ -64,4 +79,8 @@ def to_board_type(doc: Dict[str, Any]) -> Board:
         
     )
 
-__all__ = ["to_card_type", "to_column_type", "to_board_type"]
+def to_board_types(docs: List[Dict[str, Any]]) -> List[Board]:
+    grouped = _columns_by_board([d["_id"] for d in docs])
+    return [to_board_type(d, columns=grouped.get(d["_id"], [])) for d in docs]
+
+__all__ = ["to_card_type", "to_column_type", "to_board_type", "to_board_types"]
