@@ -91,7 +91,7 @@ Picking sync PyMongo everywhere forced that consistency: every resolver that tou
 
 ## Deployment
 
-The API runs on Cloudflare Containers.
+The API runs on Cloudflare Containers and is served at `https://api.kanban.minii.dev/graphql/`, a Custom Domain on the Worker.
 `wrangler.jsonc` points a single `lite` container instance at the `Dockerfile`, and `src/index.ts` is a thin Worker that forwards every request to that instance.
 The container sleeps after 4 hours without traffic and cold-starts in a few seconds on the next request.
 
@@ -101,4 +101,5 @@ npx wrangler deploy
 
 Docker Desktop must be running because wrangler builds the image locally.
 Secrets (`MONGO_URI` and friends) live in Cloudflare and are set with `npx wrangler secret put <NAME>`; non-secret vars are in `wrangler.jsonc`.
+The `CLERK_AUTHORIZED_PARTIES` var is read by the container at start, so changing it needs a container rollout, not just a redeploy.
 Local development still uses `uvicorn main:app --reload --host 0.0.0.0 --port 8080`, since `wrangler dev` cannot run containers on Windows.
