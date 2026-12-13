@@ -6,6 +6,13 @@ GraphQL API for the Kanban board. Handles boards, columns, cards, drag-and-drop 
 
 Wanted to build a GraphQL backend from scratch in Python. Not Django, not FastAPI's auto-generated REST, just a schema built from types. Also needed to solve the drag-and-drop ordering problem on the server side.
 
+## Architecture
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/stack-dark.png">
+  <img alt="Architecture of Kanban: the Next.js frontend on Cloudflare Workers sends GraphQL requests through a Worker to a Strawberry GraphQL API in a Cloudflare Container, backed by MongoDB Atlas. Clerk handles sign-in on the frontend and token checks on the API. The contact form uses Turnstile and Resend." src="docs/stack.png">
+</picture>
+
 ## Tech Decisions
 
 ### Strawberry GraphQL over Ariadne/Graphene
